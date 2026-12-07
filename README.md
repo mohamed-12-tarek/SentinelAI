@@ -7,7 +7,7 @@
 [![Streamlit](https://img.shields.io/badge/Streamlit-console-001845?style=flat-square&logo=streamlit&logoColor=00f5d4)](https://streamlit.io/)
 [![Dataset](https://img.shields.io/badge/dataset-CICIDS--2017-001845?style=flat-square)](https://www.unb.ca/cic/datasets/ids-2017.html)
 
-![SentinelAI overview: network traffic passes a binary gate, then a second model names the attack family before reaching internal servers](docs/sentinelai-overview.png)
+![SentinelAI: two-stage network intrusion detection over CICIDS-2017 flow data](docs/sentinelai-cover.png)
 
 SentinelAI classifies every network flow as **benign** or **attack**, then assigns each escalated flow to
 one of eleven attack families. A companion Streamlit application turns a CSV capture into a review
@@ -138,23 +138,9 @@ slice (0.99979 F1) is the more conservative estimate. Even so, these scores shou
 
 ## Architecture
 
-```text
-                    Network flow (34 features)
-                               │
-                               ▼
-                Stage 1 · binary gate
-                HistGradientBoostingClassifier
-                P(attack) ≥ 0.390 ?
-                    │                │
-                  BENIGN          ATTACK
-                    │                │
-                    ▼                ▼
-                 Benign     Stage 2 · attack typing
-                            HistGradientBoostingClassifier
-                                      │
-                                      ▼
-                          one of 11 attack families
-```
+![SentinelAI two-stage flow: network traffic passes a binary gate, is labelled by attack family, and reaches internal servers](docs/sentinelai-overview.png)
+
+*Illustrative flow: seven conversations from the demo capture. Benign traffic passes the gate; escalated traffic is named by Stage 2 before it reaches a server.*
 
 | Stage | Role | Model | Training data |
 |---|---|---|---|
@@ -378,8 +364,10 @@ Generated artifacts:
 │   ├── eda.ipynb
 │   └── _make_demo_capture.py
 ├── docs/
-│   ├── sentinelai-overview.png  # README overview image
-│   └── sentinelai-overview.svg  # editable vector source
+│   ├── sentinelai-cover.png     # README cover
+│   ├── sentinelai-cover.svg     # editable cover source
+│   ├── sentinelai-overview.png  # architecture illustration
+│   └── sentinelai-overview.svg  # editable diagram source
 ├── .streamlit/config.toml       # dark theme
 ├── pyproject.toml
 ├── uv.lock
