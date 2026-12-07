@@ -435,10 +435,10 @@ PyArrow · Streamlit · Plotly · NetworkX · joblib · Matplotlib / Seaborn (ev
 
 SentinelAI was designed and built by:
 
-| Contributor | GitHub | Role |
-|---|---|---|
-| **Mohamed Tarek** | [@mohamed-12-tarek](https://github.com/mohamed-12-tarek) | Project author |
-| **Mohamed Gamal** | [@engmohamedgamalfci-tech](https://github.com/engmohamedgamalfci-tech) | Contributor |
+| Contributor | GitHub |
+|---|---|
+| **Mohamed Tarek** | [@mohamed-12-tarek](https://github.com/mohamed-12-tarek) |
+| **Mohamed Gamal** | [@engmohamedgamalfci-tech](https://github.com/engmohamedgamalfci-tech) |
 
 ---
 
