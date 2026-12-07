@@ -51,6 +51,7 @@ already crossed the escalation threshold.
 - [Limitations and responsible use](#limitations-and-responsible-use)
 - [Tech stack](#tech-stack)
 - [References](#references)
+- [Authors](#authors)
 - [License](#license)
 
 ---
@@ -427,6 +428,17 @@ PyArrow · Streamlit · Plotly · NetworkX · joblib · Matplotlib / Seaborn (ev
 3. Canadian Institute for Cybersecurity. *CICIDS-2017 dataset.*
    <https://www.unb.ca/cic/datasets/ids-2017.html>
 4. CICFlowMeter. <https://www.unb.ca/cic/research/applications.html>
+
+---
+
+## Authors
+
+SentinelAI was designed and built by:
+
+| Contributor | GitHub | Role |
+|---|---|---|
+| **Mohamed Tarek** | [@mohamed-12-tarek](https://github.com/mohamed-12-tarek) | Project author |
+| **Mohamed Gamal** | [@engmohamedgamalfci-tech](https://github.com/engmohamedgamalfci-tech) | Contributor |
 
 ---
 
