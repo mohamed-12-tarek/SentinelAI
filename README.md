@@ -1,67 +1,88 @@
-# SentinelAI — Network Intrusion Detection
+# SentinelAI
 
-**A two-stage machine-learning detector for CICIDS-2017 network flows, with an analyst-facing
-exploration console built in Streamlit.**
+**Two-stage network intrusion detection for CICIDS-2017, with an analyst-facing review console.**
 
-SentinelAI scores every flow as *benign* or *attack*, then names the attack family behind each
-escalated flow. The companion Streamlit app turns a CSV capture into a review surface: a risk
-summary, an interactive device topology, a threat feed, a per-device inspector and a model-quality
-page.
+[![Python](https://img.shields.io/badge/python-3.12%2B-001845?style=flat-square&logo=python&logoColor=00f5d4)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-HistGradientBoosting-001845?style=flat-square&logo=scikitlearn&logoColor=00f5d4)](https://scikit-learn.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-console-001845?style=flat-square&logo=streamlit&logoColor=00f5d4)](https://streamlit.io/)
+[![Dataset](https://img.shields.io/badge/dataset-CICIDS--2017-001845?style=flat-square)](https://www.unb.ca/cic/datasets/ids-2017.html)
+
+![SentinelAI overview: network traffic passes a binary gate, then a second model names the attack family before reaching internal servers](docs/sentinelai-overview.png)
+
+SentinelAI classifies every network flow as **benign** or **attack**, then assigns each escalated flow to
+one of eleven attack families. A companion Streamlit application turns a CSV capture into a review
+surface: a risk summary, a device topology, a ranked threat feed, a per-device inspector, and a
+model-quality page.
+
+The detector is deliberately split into two supervised stages. The binary gate can be tuned for
+recall without retraining the attack classifier, and the typing stage only ever sees flows that
+already crossed the escalation threshold.
 
 ---
 
-## Architecture
+## At a glance
 
-Two supervised, gradient-boosted classifiers, trained on the training split only. The validation
-split tunes the decision threshold and drives early stopping; the test split is touched once, for
-the final report.
+| Item | Value |
+|---|---|
+| **Task** | Binary intrusion detection + 11-class attack typing |
+| **Dataset** | CICIDS-2017 (Canadian Institute for Cybersecurity) |
+| **Input** | 34 flow features produced by CICFlowMeter |
+| **Stage 1** | `HistGradientBoostingClassifier`, balanced class weights |
+| **Stage 2** | `HistGradientBoostingClassifier`, trained on escalated rows |
+| **Operating point** | Attack probability ≥ **0.390** |
+| **Held-out test set** | 273,964 flows (60,242 attacks) |
+| **Stage-1 test F1** | **0.99985** |
+| **Stage-2 weighted F1** | **0.99992** |
+| **Bundle** | `models/SentinelAi_model.joblib`, version 2 |
+| **Trained** | 2026-12-06 |
 
-```text
-                 Network flow (34 features)
-                            │
-                            ▼
-              Stage 1 · binary gate (HistGradientBoosting)
-                 P(attack) ≥ tuned cut-off ?
-                     │                 │
-                   BENIGN           ATTACK
-                     │                 │
-                     ▼                 ▼
-                  Benign    Stage 2 · attack typing (HistGradientBoosting)
-                                         │
-                                         ▼
-                              one of 11 attack families
-```
+---
 
-| Stage | Task | Model | Notes |
-|---|---|---|---|
-| 1 | Benign vs. attack | `HistGradientBoostingClassifier` | Balanced class weights, early stopping, threshold tuned on validation |
-| 2 | Attack family | `HistGradientBoostingClassifier` | Trained on escalated rows, balanced class weights, L2 / leaf-size constraints |
+## Contents
 
-Both stages use native NaN handling, so missing header lengths need no imputation. `Stage 2`
-predicts one of eleven families: Botnet, DDoS, DoS GoldenEye, DoS Hulk, DoS Slowhttptest,
-DoS Slowloris, FTP-Patator, Infiltration / Heartbleed, PortScan, SSH-Patator, Web Attack.
+- [Results](#results)
+- [Architecture](#architecture)
+- [The review console](#the-review-console)
+- [Dataset and pipeline](#dataset-and-pipeline)
+- [Getting started](#getting-started)
+- [Reproducing the model](#reproducing-the-model)
+- [Project structure](#project-structure)
+- [Evaluation protocol](#evaluation-protocol)
+- [Limitations and responsible use](#limitations-and-responsible-use)
+- [Tech stack](#tech-stack)
+- [References](#references)
+- [License](#license)
 
 ---
 
 ## Results
 
-Measured on the held-out test split (273,964 flows) by `python src/train.py`. The Stage-1
-threshold was tuned to **0.390** on the validation split.
+All figures below are measured on the held-out test split by `src/train.py`. The decision threshold
+was tuned on the validation split only; the test split was scored once.
 
-**Stage 1 · binary gate**
+### Stage 1 — binary gate
 
 | Metric | Value |
 |---|---|
-| Accuracy | 0.99985 |
+| Accuracy | 0.99993 |
 | Precision | 0.99982 |
 | Recall | 0.99988 |
 | F1 | 0.99985 |
 | ROC-AUC | 1.00000 |
-| PR-AUC | 1.00000 |
-| False-positive rate | 0.00005 (11 of 213,722 benign) |
+| PR-AUC | 0.999999 |
+| False-positive rate | 0.00005 (11 of 213,722 benign flows) |
 | False negatives | 7 of 60,242 attacks |
 
-**Stage 2 · attack typing (attack rows only)**
+Confusion matrix (rows are ground truth):
+
+|  | Predicted benign | Predicted attack |
+|---|---:|---:|
+| **Benign** | 213,711 | 11 |
+| **Attack** | 7 | 60,235 |
+
+### Stage 2 — attack typing
+
+Scored on true attack rows only.
 
 | Metric | Value |
 |---|---|
@@ -69,112 +90,208 @@ threshold was tuned to **0.390** on the validation split.
 | Weighted F1 | 0.99992 |
 | Macro F1 | 0.98913 |
 
-Macro-F1 dips only on statistically tiny classes — Infiltration/Heartbleed (7 test rows) and
-Web Attack (15 test rows). Weighted F1 is the honest headline for a class-imbalanced problem.
+| Attack family | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| Botnet | 1.000 | 1.000 | 1.000 | 110 |
+| DDoS | 1.000 | 1.000 | 1.000 | 14,272 |
+| DoS GoldenEye | 0.999 | 1.000 | 1.000 | 1,135 |
+| DoS Hulk | 1.000 | 1.000 | 1.000 | 23,770 |
+| DoS Slowhttptest | 0.985 | 1.000 | 0.992 | 260 |
+| DoS Slowloris | 1.000 | 1.000 | 1.000 | 518 |
+| FTP-Patator | 1.000 | 1.000 | 1.000 | 596 |
+| Infiltration / Heartbleed | 1.000 | 0.857 | 0.923 | 7 |
+| PortScan | 1.000 | 1.000 | 1.000 | 19,115 |
+| SSH-Patator | 1.000 | 1.000 | 1.000 | 444 |
+| Web Attack | 1.000 | 0.933 | 0.966 | 15 |
 
-**Generalisation checks** (`python src/train.py` prints these):
+Macro-F1 is pulled down by the two classes with fewer than twenty test rows. Weighted F1 is the
+honest headline for this class distribution.
 
-- Train − validation F1 gap: **+0.000115** (no overfitting).
-- 3-fold cross-validation F1: **0.99944 ± 0.00024**.
+### Generalisation checks
 
-### Honest caveat: near-duplicate leakage
-
-CICIDS-2017 contains many repeated and near-repeated flows. Exact duplicates are removed before
-splitting, but near-duplicates remain in both train and test. A coarse-fingerprint check in
-`src/evaluate.py` reports how much of the test set shares a rounded fingerprint with training
-rows, so test scores should be read as an **upper bound**. In production, every escalation still
-needs an analyst.
-
----
-
-## The Streamlit console
-
-Launch it with `streamlit run app.py`. Six pages, in order:
-
-| Page | What it shows |
+| Check | Result |
 |---|---|
-| **Overview** | Risk banner with a flagged-share gauge, KPI row, network topology, detection split, attack-family bar |
-| **Network map** | Full-width interactive topology of devices and flows, busiest devices and heaviest links |
-| **Threat feed** | Ranked, filterable queue of escalated flows with confidence bands |
-| **Device inspector** | One endpoint: connections, flagged share, retained flagged flows |
-| **Model & data** | Stage descriptions, measured quality, and this run's inputs |
-| **Guide** | Plain-language tour of every element on screen |
+| Train − validation F1 gap (Stage 1) | **+0.000115** |
+| 3-fold stratified CV F1 | **0.99944 ± 0.00024** (150,000-row sample) |
+| Near-duplicate-free test slice | **0.99979 F1** on 230,980 flows (84.3% of test) |
 
-The sidebar exposes a **sensitivity** slider (the Stage-1 cut-off) and the loaded model's F1.
-Deep links are supported: `/?view=network-map` and `/?demo=1` (loads the bundled demo capture).
+<details>
+<summary>Confusion matrices (test split)</summary>
 
-The bundled `data/samples/demo_capture.csv` is a realistic ~3,100-flow sample drawn from the test
-split with synthetic source/destination IPs, so the topology and inspector have something to show
-before you upload anything.
+<br>
 
----
+![Stage 1 confusion matrix](reports/confusion_stage1.png)
 
-## Dataset
+![Stage 2 confusion matrix](reports/confusion_stage2.png)
 
-[CICIDS-2017](https://www.unb.ca/cic/datasets/ids-2017.html) from the Canadian Institute for
-Cybersecurity. The raw CSVs are not committed; obtain them from the official source.
+</details>
 
-Pipeline (in order):
+### Caveat: near-duplicate leakage
 
-1. **`src/data_loader.py`** — combines the five daily CSVs into
-   `data/processed/combined_shuffled.parquet` via DuckDB and creates a stratified EDA sample.
-2. **`src/preprocessing.py`** — strips whitespace, drops leaky/computed/constant columns,
-   removes exact duplicates on the feature set, maps the raw labels to `Attack Type`, excludes
-   `ATTEMPTED` rows, splits **70 / 15 / 15** (stratified), and selects the 34 modelled features
-   by random-forest importance (`> 0.005`). Writes `train.parquet`, `validation.parquet`,
-   `test.parquet` and `attempted.parquet`.
-3. **`src/train.py`** — trains both stages, tunes the threshold, runs a K-fold sanity check and
-   writes the bundle, metrics and report.
-4. **`src/evaluate.py`** — re-scores the bundle on the test split (with the near-duplicate
-   slice) and saves figures.
-
-The resulting splits:
-
-| Split | Rows |
-|---|---|
-| Train | 1,278,495 |
-| Validation | 273,963 |
-| Test | 273,964 |
+CICIDS-2017 contains many repeated and near-repeated flows. Exact duplicates are removed on the
+feature set before splitting, but near-duplicates survive in both train and test. `src/evaluate.py`
+reports a coarse-fingerprint slice whose signatures never appear in training; performance on that
+slice (0.99979 F1) is the more conservative estimate. Even so, these scores should be read as an
+**upper bound** for deployment on new networks, not as a guarantee.
 
 ---
 
-## Project structure
+## Architecture
 
 ```text
-.
-├── app.py                     # Streamlit console (six pages)
-├── src/
-│   ├── data_loader.py         # DuckDB CSV → parquet + EDA sample
-│   ├── preprocessing.py       # clean, dedup, split, feature-select
-│   ├── train.py               # two-stage training + CV + report
-│   ├── evaluate.py            # standalone test evaluation + figures
-│   ├── inference.py           # shared SentinelDetector, labels, thresholds
-│   └── utils.py
-├── data/
-│   ├── raw/                   # CICIDS-2017 CSVs (not committed)
-│   ├── processed/             # combined + train/validation/test parquet
-│   └── samples/
-│       └── demo_capture.csv   # bundled demo capture
-├── models/
-│   ├── SentinelAi_model.joblib
-│   ├── metrics.json
-│   └── label_mapping.json
-├── reports/
-│   ├── model_report.md
-│   ├── evaluation.json
-│   └── *.png                  # confusion matrices
-├── notebooks/
-│   └── eda.ipynb
-├── .streamlit/config.toml     # dark theme
-├── pyproject.toml / uv.lock / requirements.txt
-└── README.md
+                    Network flow (34 features)
+                               │
+                               ▼
+                Stage 1 · binary gate
+                HistGradientBoostingClassifier
+                P(attack) ≥ 0.390 ?
+                    │                │
+                  BENIGN          ATTACK
+                    │                │
+                    ▼                ▼
+                 Benign     Stage 2 · attack typing
+                            HistGradientBoostingClassifier
+                                      │
+                                      ▼
+                          one of 11 attack families
 ```
+
+| Stage | Role | Model | Training data |
+|---|---|---|---|
+| 1 | Benign vs. attack | `HistGradientBoostingClassifier` | Full training split, balanced class weights, early stopping |
+| 2 | Attack family | `HistGradientBoostingClassifier` | Escalated attack rows, balanced class weights, L2 and leaf-size constraints |
+
+Both stages handle missing values natively, so incomplete header-length fields need no imputation.
+Stage 2 predicts: Botnet, DDoS, DoS GoldenEye, DoS Hulk, DoS Slowhttptest, DoS Slowloris,
+FTP-Patator, Infiltration / Heartbleed, PortScan, SSH-Patator, and Web Attack.
+
+<details>
+<summary>Modelled features (34)</summary>
+
+<br>
+
+`Dst Port`, `Flow Duration`, `Total Bwd packets`, `Total Length of Fwd Packet`,
+`Total Length of Bwd Packet`, `Fwd Packet Length Max`, `Fwd Packet Length Mean`,
+`Fwd Packet Length Std`, `Bwd Packet Length Max`, `Bwd Packet Length Mean`,
+`Bwd Packet Length Std`, `Flow IAT Mean`, `Flow IAT Max`, `Fwd IAT Mean`, `Fwd IAT Max`,
+`Bwd IAT Max`, `Fwd PSH Flags`, `Bwd PSH Flags`, `Fwd RST Flags`, `Bwd RST Flags`,
+`Fwd Header Length`, `Bwd Header Length`, `Packet Length Max`, `Packet Length Mean`,
+`Packet Length Std`, `RST Flag Count`, `ACK Flag Count`, `Bwd Bytes/Bulk Avg`,
+`Bwd Packet/Bulk Avg`, `Subflow Fwd Bytes`, `Subflow Bwd Bytes`, `FWD Init Win Bytes`,
+`Bwd Init Win Bytes`, `Fwd Seg Size Min`.
+
+The set mixes flow volume, packet-size statistics, inter-arrival timing, TCP flag counts,
+bulk/subflow counters, and initial-window/segment signals. It was selected from the cleaned raw
+schema by random-forest importance (`> 0.005`), which keeps the console fast and the model
+auditable.
+
+</details>
+
+---
+
+## The review console
+
+```bash
+streamlit run app.py
+```
+
+Open <http://localhost:8501>, then click **Load demo capture** or upload a CSV.
+
+| Page | Purpose |
+|---|---|
+| **Overview** | Risk level, flagged-share gauge, KPI row, topology preview, detection split, attack-family ranking |
+| **Network map** | Full-width device topology, busiest devices, heaviest links |
+| **Threat feed** | Ranked, searchable queue of escalated flows with confidence bands and CSV export |
+| **Device inspector** | One endpoint: role, connection totals, flagged share, retained evidence |
+| **Model & data** | Stage design, measured quality, and the inputs used for this run |
+| **Guide** | Plain-language explanation of every element on screen |
+
+### Input contract
+
+- The CSV must contain the **34 model features** by name. Columns are matched exactly after
+  whitespace is stripped.
+- `Source IP` and `Destination IP` are **optional**. Without them, flow classification still runs,
+  but the network map and device views are skipped. Common aliases such as `Src IP`, `src_ip`,
+  `Dst IP`, and `destination_ip` are recognised.
+- Files are read in 100,000-row chunks. Up to 5,000 flagged rows are retained for the threat feed.
+
+### Deep links
+
+| URL | Result |
+|---|---|
+| `/?demo=1` | Loads the bundled demo capture once |
+| `/?view=network-map` | Opens the network map |
+| `/?view=threat-feed&demo=1` | Loads the demo and opens the threat feed |
+| `/?view=device-inspector` | Opens the device inspector |
+| `/?view=model-data` | Opens model and data |
+| `/?view=guide` | Opens the field guide |
+
+The sidebar exposes the Stage-1 cut-off as a **sensitivity** slider, so an analyst can trade
+false positives against missed attacks for a single capture without retraining.
+
+The bundled `data/samples/demo_capture.csv` contains roughly 3,100 test-split flows with synthetic
+source and destination IPs, giving the topology and inspector realistic material out of the box.
+
+### Programmatic use
+
+The console and the training pipeline share one inference module. To score a frame directly:
+
+```python
+import pandas as pd
+from src.inference import SentinelDetector
+
+detector = SentinelDetector.load("models/SentinelAi_model.joblib")
+flows = pd.read_csv("data/samples/demo_capture.csv")
+
+scored = detector.predict_frame(flows)
+scored[["status", "attack_probability", "attack_type", "confidence_band"]].head()
+```
+
+`predict_frame` adds five columns:
+
+| Column | Meaning |
+|---|---|
+| `status` | `ATTACK` or `BENIGN` at the active cut-off |
+| `attack_probability` | Stage-1 attack probability in [0, 1] |
+| `attack_type` | Stage-2 family for escalated rows, otherwise `None` |
+| `confidence` | Probability of the reported decision |
+| `confidence_band` | `High` (≥ 0.90), `Medium` (≥ 0.65), or `Low` |
+
+Pass `threshold=` to override the bundle default for a single call without changing the stored
+model.
+
+---
+
+## Dataset and pipeline
+
+The raw [CICIDS-2017](https://www.unb.ca/cic/datasets/ids-2017.html) CSVs are **not committed**.
+Download them from the Canadian Institute for Cybersecurity and place them in `data/raw/`.
+
+| Split | Rows | Attacks | Attack share |
+|---|---:|---:|---:|
+| Train | 1,278,495 | 281,128 | 22.0% |
+| Validation | 273,963 | 60,241 | 22.0% |
+| Test | 273,964 | 60,242 | 22.0% |
+| **Total** | **1,826,422** | **401,611** | **22.0%** |
+
+Pipeline, in order:
+
+1. **`src/data_loader.py`** — combines the raw daily CSVs with DuckDB into
+   `data/processed/combined_shuffled.parquet` and creates a stratified EDA sample.
+2. **`src/preprocessing.py`** — strips whitespace, drops leaky, computed, and constant columns,
+   removes exact duplicate rows on the feature set, maps raw labels to `Attack Type`, excludes
+   `ATTEMPTED` rows, performs a stratified **70 / 15 / 15** split, and selects the 34 modelled
+   features. Writes `train.parquet`, `validation.parquet`, `test.parquet`, and `attempted.parquet`.
+3. **`src/train.py`** — trains both stages, tunes the threshold on validation, runs the K-fold
+   sanity check, and writes the model bundle, metrics, and report.
+4. **`src/evaluate.py`** — re-scores the bundle on the test split, computes the near-duplicate-free
+   slice, and saves the confusion matrices.
 
 ---
 
 ## Getting started
 
-Requires Python ≥ 3.12.
+**Requirements:** Python 3.12 or newer.
 
 ### With uv (recommended)
 
@@ -183,7 +300,7 @@ uv sync
 uv run streamlit run app.py
 ```
 
-### With pip / venv
+### With pip and a virtual environment
 
 ```bash
 python -m venv .venv
@@ -198,33 +315,134 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Then open <http://localhost:8501>. Click **Load demo capture**, or upload a CSV containing the 34
-model features (Source IP / Destination IP columns are optional — the map is skipped without
-them).
+Then open <http://localhost:8501>.
 
-### Reproduce the models
+---
+
+## Reproducing the model
 
 ```bash
-python src/data_loader.py       # build combined parquet from data/raw CSVs
-python src/preprocessing.py     # clean, dedup, split, select features
-python src/train.py             # train both stages, write bundle + report
-python src/evaluate.py          # optional: standalone test evaluation + figures
+python src/data_loader.py     # CSV → combined parquet
+python src/preprocessing.py   # clean, deduplicate, split, select features
+python src/train.py           # train both stages, write bundle + metrics + report
+python src/evaluate.py        # re-score, write figures and evaluation.json
 ```
 
-`python src/train.py --no-cv` skips the K-fold sanity check for a faster run.
-`python src/evaluate.py --no-plots` skips figure generation.
+Useful flags:
+
+| Flag | Effect |
+|---|---|
+| `python src/train.py --no-cv` | Skips the 3-fold sanity check |
+| `python src/evaluate.py --no-plots` | Skips figure generation |
+
+Generated artifacts:
+
+| Path | Contents |
+|---|---|
+| `models/SentinelAi_model.joblib` | Stage 1, Stage 2, feature list, threshold, labels, metrics |
+| `models/metrics.json` | Per-split and per-class metrics |
+| `models/label_mapping.json` | Encoded class names |
+| `reports/model_report.md` | Human-readable training report |
+| `reports/evaluation.json` | Standalone test re-score and near-duplicate slice |
+| `reports/confusion_stage1.png` | Binary gate confusion matrix |
+| `reports/confusion_stage2.png` | Attack-family confusion matrix |
+
+---
+
+## Project structure
+
+```text
+.
+├── app.py                       # Streamlit console (six pages)
+├── src/
+│   ├── data_loader.py           # DuckDB CSV → parquet + EDA sample
+│   ├── preprocessing.py         # clean, deduplicate, split, feature-select
+│   ├── train.py                 # two-stage training, threshold tuning, CV, report
+│   ├── evaluate.py              # standalone evaluation + near-duplicate slice
+│   ├── inference.py             # shared detector, labels, threshold, confidence bands
+│   └── utils.py                 # shared helpers
+├── data/
+│   ├── raw/                     # CICIDS-2017 CSVs (not committed)
+│   ├── processed/               # combined + split parquet files
+│   └── samples/
+│       └── demo_capture.csv     # bundled demo capture
+├── models/
+│   ├── SentinelAi_model.joblib  # version-2 bundle
+│   ├── metrics.json
+│   └── label_mapping.json
+├── reports/
+│   ├── model_report.md
+│   ├── evaluation.json
+│   └── confusion_stage*.png
+├── notebooks/
+│   ├── eda.ipynb
+│   └── _make_demo_capture.py
+├── docs/
+│   ├── sentinelai-overview.png  # README overview image
+│   └── sentinelai-overview.svg  # editable vector source
+├── .streamlit/config.toml       # dark theme
+├── pyproject.toml
+├── uv.lock
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## Evaluation protocol
+
+- **Split isolation.** Training, threshold tuning, and test scoring use separate splits. The test
+  split is never used for model selection.
+- **Threshold tuning.** The Stage-1 cut-off is chosen on validation by scanning the probability
+  grid from 0.05 to 0.95 in 0.005 steps and maximising F1. The selected value (0.390) is stored in
+  the bundle and used by the app by default.
+- **Stability.** A 3-fold stratified cross-validation on a 150,000-row training sample checks that
+  the Stage-1 score is not an artefact of one split.
+- **Overfitting check.** The train − validation F1 gap is reported explicitly (+0.000115).
+- **Leakage check.** A coarse fingerprint of binned feature values identifies test rows whose
+  signature also occurs in training; metrics are reported with and without that slice.
+- **End-to-end scoring.** `metrics.json` also contains an end-to-end result produced through
+  `SentinelDetector.predict_frame`, the same path the app uses. This verifies thresholding and label
+  decoding together, not just the raw classifier probabilities.
+
+---
+
+## Limitations and responsible use
+
+- **Offline analysis only.** SentinelAI reads historical flow captures. It does not capture
+  packets, inspect payloads, or monitor a live network.
+- **Decision support, not an oracle.** A device marked clear means *no flow involving it crossed
+  the cut-off in this file*, not that the device is safe.
+- **Dataset bias.** CICIDS-2017 is a decade-old lab capture with synthetic attack traffic. Absolute
+  scores do not transfer unchanged to production networks, encrypted traffic, or novel attacks.
+- **Near-duplicate inflation.** Test scores are an upper bound; see the caveat above.
+- **Schema coupling.** Inputs must use the CICFlowMeter-compatible column names and units used in
+  training. Renamed or recomputed features will be rejected or silently degrade accuracy.
+- **No temporal split.** The published pipeline uses a stratified random split, matching common
+  CICIDS-2017 practice. A time-ordered evaluation would be a stronger test of generalisation.
 
 ---
 
 ## Tech stack
 
-Python 3.12 · scikit-learn (HistGradientBoosting) · pandas · NumPy · DuckDB · PyArrow ·
-Streamlit · Plotly · NetworkX · joblib.
+Python 3.12 · scikit-learn (`HistGradientBoostingClassifier`) · pandas · NumPy · DuckDB ·
+PyArrow · Streamlit · Plotly · NetworkX · joblib · Matplotlib / Seaborn (evaluation figures).
 
 ---
 
-## Scope and limits
+## References
 
-SentinelAI is an **offline** analysis tool. It reads historical flow captures; it does not
-capture packets or monitor a live network. Predictions are decision support: a clear device
-means *no flow involving it crossed the cut-off in this file*, not that the device is safe.
+1. Sharafaldin, I., Lashkari, A. H., and Ghorbani, A. A. *Toward Generating a New Intrusion
+   Detection Dataset and Intrusion Traffic Characterization.* ICISSP 2018, pp. 108–116.
+2. Engelen, G., Rimmer, V., and Joosen, W. *Troubleshooting an Intrusion Detection Dataset: the
+   CICIDS2017 Case Study.* IEEE Security and Privacy Workshops (SPW), 2021, pp. 7–12.
+3. Canadian Institute for Cybersecurity. *CICIDS-2017 dataset.*
+   <https://www.unb.ca/cic/datasets/ids-2017.html>
+4. CICFlowMeter. <https://www.unb.ca/cic/research/applications.html>
+
+---
+
+## License
+
+No license has been declared for this repository. Contact the maintainer before redistributing or
+reusing the code or model.

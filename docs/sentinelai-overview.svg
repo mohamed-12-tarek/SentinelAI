@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1000" viewBox="0 0 2000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">SentinelAI two-stage intrusion detection</title>
+  <desc id="desc">Network flows pass a binary gate that separates benign traffic from attacks, then a second model names the attack family before the traffic reaches internal servers.</desc>
+
+  <defs>
+    <style>
+      .ui { font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+      .muted { fill: #8c8c8c; }
+      .line { stroke: #404040; stroke-width: 2; fill: none; }
+      .attack { stroke: #ff5540; stroke-width: 3; fill: none; }
+      .rail { stroke: #e8e8e8; stroke-width: 4; stroke-linecap: round; }
+      .box { fill: #0a0a0a; stroke: #ff5540; stroke-width: 2.2; }
+      .hw { stroke: #8c8c8c; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="2000" height="1000" fill="#080808"/>
+
+  <!-- header -->
+  <text class="ui" x="110" y="180" font-size="116" font-weight="700" fill="#f5f5f5" letter-spacing="-4">SentinelAI</text>
+  <text class="ui" x="110" y="252" font-size="37" fill="#8c8c8c">Finds the attacks in your network captures, then names them.</text>
+
+  <text class="ui" x="1890" y="136" text-anchor="end" font-size="30" font-weight="600" fill="#f5f5f5">Network intrusion detection</text>
+  <text class="ui" x="1890" y="176" text-anchor="end" font-size="24" fill="#8c8c8c">Machine learning · CICIDS-2017</text>
+
+  <line x1="110" y1="312" x2="1890" y2="312" stroke="#2b2b2b" stroke-width="1.5"/>
+
+  <!-- column headers -->
+  <text class="ui" x="110" y="382" font-size="27" font-weight="600" fill="#ededed">Network traffic</text>
+  <text class="ui" x="770" y="382" text-anchor="middle" font-size="27" font-weight="600" fill="#ededed">Stage 1: attack or not?</text>
+  <text class="ui" x="1230" y="382" text-anchor="middle" font-size="27" font-weight="600" fill="#ededed">Stage 2: which attack?</text>
+  <text class="ui" x="1770" y="382" text-anchor="middle" font-size="27" font-weight="600" fill="#ededed">Your servers</text>
+
+  <!-- benign paths (drawn first so attack paths sit above them) -->
+  <path class="line" d="M385 532 H1000 C1060 532 1060 500 1120 500 H1560 C1620 500 1620 460 1698 460"/>
+  <path class="line" d="M385 748 H1000 C1060 748 1060 716 1120 716 H1560 C1620 716 1620 676 1698 676"/>
+
+  <text class="ui" x="710" y="518" font-size="22" fill="#8c8c8c">benign, passes</text>
+  <text class="ui" x="710" y="734" font-size="22" fill="#8c8c8c">benign, passes</text>
+
+  <!-- source rows -->
+  <!-- 203.0.113.201 -->
+  <rect class="hw" x="126" y="438" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 461 H159"/>
+  <text class="ui mono" x="180" y="469" font-size="25" fill="#9a9a9a">203.0.113.201</text>
+  <line class="line" x1="385" y1="460" x2="685" y2="460"/>
+  <line class="attack" x1="693" y1="460" x2="1060" y2="460"/>
+  <rect class="box" x="1060" y="432" width="330" height="56" rx="5"/>
+  <text class="ui" x="1225" y="469" text-anchor="middle" font-size="25" fill="#f2f2f2">Botnet · Infiltration</text>
+  <line class="attack" x1="1390" y1="460" x2="1698" y2="460"/>
+
+  <!-- 10.0.20.23 -->
+  <rect class="hw" x="126" y="510" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 533 H159"/>
+  <text class="ui mono" x="180" y="541" font-size="25" fill="#9a9a9a">10.0.20.23</text>
+  <line class="line" x1="385" y1="532" x2="685" y2="532"/>
+
+  <!-- 203.0.113.202 -->
+  <rect class="hw" x="126" y="582" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 605 H159"/>
+  <text class="ui mono" x="180" y="613" font-size="25" fill="#9a9a9a">203.0.113.202</text>
+  <line class="line" x1="385" y1="604" x2="685" y2="604"/>
+  <line class="attack" x1="693" y1="604" x2="1060" y2="604"/>
+  <rect class="box" x="1060" y="576" width="330" height="56" rx="5"/>
+  <text class="ui" x="1225" y="613" text-anchor="middle" font-size="25" fill="#f2f2f2">DDoS · Web Attack</text>
+  <line class="attack" x1="1390" y1="604" x2="1698" y2="604"/>
+
+  <!-- 203.0.113.203 -->
+  <rect class="hw" x="126" y="654" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 677 H159"/>
+  <text class="ui mono" x="180" y="685" font-size="25" fill="#9a9a9a">203.0.113.203</text>
+  <line class="line" x1="385" y1="676" x2="685" y2="676"/>
+  <line class="attack" x1="693" y1="676" x2="1060" y2="676"/>
+  <rect class="box" x="1060" y="648" width="330" height="56" rx="5"/>
+  <text class="ui" x="1225" y="685" text-anchor="middle" font-size="25" fill="#f2f2f2">DoS (4 variants)</text>
+  <line class="attack" x1="1390" y1="676" x2="1698" y2="676"/>
+
+  <!-- 10.0.20.24 -->
+  <rect class="hw" x="126" y="726" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 749 H159"/>
+  <text class="ui mono" x="180" y="757" font-size="25" fill="#9a9a9a">10.0.20.24</text>
+  <line class="line" x1="385" y1="748" x2="685" y2="748"/>
+
+  <!-- 10.0.20.21 -->
+  <rect class="hw" x="126" y="798" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 821 H159"/>
+  <text class="ui mono" x="180" y="829" font-size="25" fill="#9a9a9a">10.0.20.21</text>
+  <line class="line" x1="385" y1="820" x2="685" y2="820"/>
+  <line class="attack" x1="693" y1="820" x2="1060" y2="820"/>
+  <rect class="box" x="1060" y="792" width="330" height="56" rx="5"/>
+  <text class="ui" x="1225" y="829" text-anchor="middle" font-size="25" fill="#f2f2f2">FTP-Patator</text>
+  <line class="attack" x1="1390" y1="820" x2="1698" y2="820"/>
+
+  <!-- 10.0.20.22 -->
+  <rect class="hw" x="126" y="870" width="27" height="19" rx="2.5"/>
+  <path class="hw" d="M121 893 H159"/>
+  <text class="ui mono" x="180" y="901" font-size="25" fill="#9a9a9a">10.0.20.22</text>
+  <line class="line" x1="385" y1="892" x2="685" y2="892"/>
+  <line class="attack" x1="693" y1="892" x2="1060" y2="892"/>
+  <rect class="box" x="1060" y="864" width="330" height="56" rx="5"/>
+  <text class="ui" x="1225" y="901" text-anchor="middle" font-size="25" fill="#f2f2f2">PortScan · SSH-Patator</text>
+  <path class="attack" d="M1390 892 H1575 C1640 892 1640 835 1698 835"/>
+
+  <!-- stage 1 rail and escalation points -->
+  <line class="rail" x1="685" y1="404" x2="685" y2="930"/>
+
+  <g>
+    <circle cx="685" cy="460" r="13" fill="#ff5540" opacity="0.14"/>
+    <circle cx="685" cy="460" r="7.5" fill="#ff5540"/>
+    <circle cx="685" cy="604" r="13" fill="#ff5540" opacity="0.14"/>
+    <circle cx="685" cy="604" r="7.5" fill="#ff5540"/>
+    <circle cx="685" cy="676" r="13" fill="#ff5540" opacity="0.14"/>
+    <circle cx="685" cy="676" r="7.5" fill="#ff5540"/>
+    <circle cx="685" cy="820" r="13" fill="#ff5540" opacity="0.14"/>
+    <circle cx="685" cy="820" r="7.5" fill="#ff5540"/>
+    <circle cx="685" cy="892" r="13" fill="#ff5540" opacity="0.14"/>
+    <circle cx="685" cy="892" r="7.5" fill="#ff5540"/>
+  </g>
+
+  <!-- servers -->
+  <!-- 10.0.12.10 -->
+  <rect class="hw" x="1698" y="431" width="54" height="24" rx="3"/>
+  <rect class="hw" x="1698" y="463" width="54" height="24" rx="3"/>
+  <circle cx="1708" cy="440" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="446" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="452" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="472" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="478" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="484" r="1.7" fill="#8c8c8c"/>
+  <text class="ui mono" x="1770" y="469" font-size="24" fill="#b0b0b0">10.0.12.10</text>
+
+  <!-- 10.0.12.11 -->
+  <rect class="hw" x="1698" y="575" width="54" height="24" rx="3"/>
+  <rect class="hw" x="1698" y="607" width="54" height="24" rx="3"/>
+  <circle cx="1708" cy="584" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="590" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="596" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="616" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="622" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="628" r="1.7" fill="#8c8c8c"/>
+  <text class="ui mono" x="1770" y="613" font-size="24" fill="#b0b0b0">10.0.12.11</text>
+
+  <!-- 10.0.12.12 -->
+  <rect class="hw" x="1698" y="647" width="54" height="24" rx="3"/>
+  <rect class="hw" x="1698" y="679" width="54" height="24" rx="3"/>
+  <circle cx="1708" cy="656" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="662" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="668" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="688" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="694" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="700" r="1.7" fill="#8c8c8c"/>
+  <text class="ui mono" x="1770" y="685" font-size="24" fill="#b0b0b0">10.0.12.12</text>
+
+  <!-- 10.0.12.13 -->
+  <rect class="hw" x="1698" y="791" width="54" height="24" rx="3"/>
+  <rect class="hw" x="1698" y="823" width="54" height="24" rx="3"/>
+  <circle cx="1708" cy="800" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="806" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="812" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="832" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="838" r="1.7" fill="#8c8c8c"/>
+  <circle cx="1708" cy="844" r="1.7" fill="#8c8c8c"/>
+  <text class="ui mono" x="1770" y="829" font-size="24" fill="#b0b0b0">10.0.12.13</text>
+
+  <!-- footer -->
+  <text class="ui" x="110" y="955" font-size="22" fill="#777777">Offline analysis of flow captures. IP addresses are from the demo sample.</text>
+  <text class="ui" x="1890" y="955" text-anchor="end" font-size="22" fill="#777777">github.com/mohamed-12-tarek/SentinelAI</text>
+</svg>
