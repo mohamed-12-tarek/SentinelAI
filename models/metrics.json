@@ -1,0 +1,402 @@
+{
+  "generated_at": "2026-12-06T10:10:20+00:00",
+  "features": 34,
+  "rows": {
+    "train": 1278495,
+    "validation": 273963,
+    "test": 273964
+  },
+  "labels": {
+    "0": "Benign",
+    "1": "Botnet",
+    "2": "DDoS",
+    "3": "DoS GoldenEye",
+    "4": "DoS Hulk",
+    "5": "DoS Slowhttptest",
+    "6": "DoS Slowloris",
+    "7": "FTP-Patator",
+    "8": "Infiltration / Heartbleed",
+    "9": "PortScan",
+    "10": "SSH-Patator",
+    "11": "Web Attack"
+  },
+  "stage1_cv": {
+    "folds": 3,
+    "sample_rows": 150000,
+    "mean_f1": 0.999439,
+    "std_f1": 0.000242,
+    "scores": [
+      0.999136,
+      0.999727,
+      0.999454
+    ]
+  },
+  "stage1": {
+    "train": {
+      "threshold": 0.39,
+      "accuracy": 0.999992,
+      "balanced_accuracy": 0.999995,
+      "precision": 0.999964,
+      "recall": 1.0,
+      "f1": 0.999982,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "true_negative": 997357,
+      "false_positive": 10,
+      "false_negative": 0,
+      "true_positive": 281128,
+      "false_positive_rate": 1e-05,
+      "false_negative_rate": 0.0,
+      "rows": 1278495
+    },
+    "validation": {
+      "threshold": 0.39,
+      "accuracy": 0.999942,
+      "balanced_accuracy": 0.999927,
+      "precision": 0.999834,
+      "recall": 0.9999,
+      "f1": 0.999867,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "true_negative": 213712,
+      "false_positive": 10,
+      "false_negative": 6,
+      "true_positive": 60235,
+      "false_positive_rate": 4.7e-05,
+      "false_negative_rate": 0.0001,
+      "rows": 273963
+    },
+    "test": {
+      "threshold": 0.39,
+      "accuracy": 0.999934,
+      "balanced_accuracy": 0.999916,
+      "precision": 0.999817,
+      "recall": 0.999884,
+      "f1": 0.999851,
+      "roc_auc": 1.0,
+      "pr_auc": 0.999999,
+      "true_negative": 213711,
+      "false_positive": 11,
+      "false_negative": 7,
+      "true_positive": 60235,
+      "false_positive_rate": 5.1e-05,
+      "false_negative_rate": 0.000116,
+      "rows": 273964
+    },
+    "threshold_at_0_5": {
+      "threshold": 0.5,
+      "accuracy": 0.999934,
+      "balanced_accuracy": 0.99991,
+      "precision": 0.999834,
+      "recall": 0.999867,
+      "f1": 0.999851,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "true_negative": 213712,
+      "false_positive": 10,
+      "false_negative": 8,
+      "true_positive": 60233,
+      "false_positive_rate": 4.7e-05,
+      "false_negative_rate": 0.000133,
+      "rows": 273963
+    },
+    "generalisation_gap_f1": 0.000115
+  },
+  "stage2": {
+    "train": {
+      "accuracy": 0.999964,
+      "macro_f1": 0.998224,
+      "weighted_f1": 0.999964,
+      "per_class": {
+        "Botnet": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 515
+        },
+        "DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 66601
+        },
+        "DoS GoldenEye": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5297
+        },
+        "DoS Hulk": {
+          "precision": 1.0,
+          "recall": 0.999928,
+          "f1": 0.999964,
+          "support": 110928
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.992617,
+          "recall": 1.0,
+          "f1": 0.996295,
+          "support": 1210
+        },
+        "DoS Slowloris": {
+          "precision": 0.999586,
+          "recall": 0.999586,
+          "f1": 0.999586,
+          "support": 2418
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2780
+        },
+        "Infiltration / Heartbleed": {
+          "precision": 1.0,
+          "recall": 0.969697,
+          "f1": 0.984615,
+          "support": 33
+        },
+        "PortScan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 89200
+        },
+        "SSH-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2073
+        },
+        "Web Attack": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 73
+        }
+      },
+      "labels_seen": [
+        "Botnet",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS Slowloris",
+        "FTP-Patator",
+        "Infiltration / Heartbleed",
+        "PortScan",
+        "SSH-Patator",
+        "Web Attack"
+      ],
+      "rows": 281128
+    },
+    "validation": {
+      "accuracy": 0.99995,
+      "macro_f1": 0.999431,
+      "weighted_f1": 0.99995,
+      "per_class": {
+        "Botnet": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 111
+        },
+        "DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 14271
+        },
+        "DoS GoldenEye": {
+          "precision": 0.99912,
+          "recall": 1.0,
+          "f1": 0.99956,
+          "support": 1135
+        },
+        "DoS Hulk": {
+          "precision": 1.0,
+          "recall": 0.999916,
+          "f1": 0.999958,
+          "support": 23770
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.992308,
+          "recall": 0.996139,
+          "f1": 0.99422,
+          "support": 259
+        },
+        "DoS Slowloris": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 518
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 596
+        },
+        "Infiltration / Heartbleed": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7
+        },
+        "PortScan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 19114
+        },
+        "SSH-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 444
+        },
+        "Web Attack": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 16
+        }
+      },
+      "labels_seen": [
+        "Botnet",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS Slowloris",
+        "FTP-Patator",
+        "Infiltration / Heartbleed",
+        "PortScan",
+        "SSH-Patator",
+        "Web Attack"
+      ],
+      "rows": 60241
+    },
+    "test": {
+      "accuracy": 0.999917,
+      "macro_f1": 0.989132,
+      "weighted_f1": 0.999916,
+      "per_class": {
+        "Botnet": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 110
+        },
+        "DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 14272
+        },
+        "DoS GoldenEye": {
+          "precision": 0.99912,
+          "recall": 1.0,
+          "f1": 0.99956,
+          "support": 1135
+        },
+        "DoS Hulk": {
+          "precision": 1.0,
+          "recall": 0.999874,
+          "f1": 0.999937,
+          "support": 23770
+        },
+        "DoS Slowhttptest": {
+          "precision": 0.984848,
+          "recall": 1.0,
+          "f1": 0.992366,
+          "support": 260
+        },
+        "DoS Slowloris": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 518
+        },
+        "FTP-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 596
+        },
+        "Infiltration / Heartbleed": {
+          "precision": 1.0,
+          "recall": 0.857143,
+          "f1": 0.923077,
+          "support": 7
+        },
+        "PortScan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 19115
+        },
+        "SSH-Patator": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 444
+        },
+        "Web Attack": {
+          "precision": 1.0,
+          "recall": 0.933333,
+          "f1": 0.965517,
+          "support": 15
+        }
+      },
+      "labels_seen": [
+        "Botnet",
+        "DDoS",
+        "DoS GoldenEye",
+        "DoS Hulk",
+        "DoS Slowhttptest",
+        "DoS Slowloris",
+        "FTP-Patator",
+        "Infiltration / Heartbleed",
+        "PortScan",
+        "SSH-Patator",
+        "Web Attack"
+      ],
+      "rows": 60242
+    },
+    "generalisation_gap_macro_f1": -0.001207
+  },
+  "end_to_end": {
+    "threshold": 0.39,
+    "accuracy": 0.999934,
+    "balanced_accuracy": 0.999916,
+    "precision": 0.999817,
+    "recall": 0.999884,
+    "f1": 0.999851,
+    "roc_auc": 1.0,
+    "pr_auc": 0.999999,
+    "true_negative": 213711,
+    "false_positive": 11,
+    "false_negative": 7,
+    "true_positive": 60235,
+    "false_positive_rate": 5.1e-05,
+    "false_negative_rate": 0.000116,
+    "rows": 273964
+  },
+  "confusion_matrix_stage1_test": {
+    "labels": [
+      "benign",
+      "attack"
+    ],
+    "matrix": [
+      [
+        213711,
+        11
+      ],
+      [
+        7,
+        60235
+      ]
+    ]
+  }
+}

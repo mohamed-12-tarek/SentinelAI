@@ -9,13 +9,11 @@ from sklearn.preprocessing import (
 )
 from pathlib import Path
 from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import LabelEncoder
-from sklearn.impute import SimpleImputer
 
 from sklearn.ensemble import RandomForestClassifier
 import matplotlib.pyplot as plt
 
-PROJECT_ROOT = Path.cwd().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_PATH = (
     PROJECT_ROOT
